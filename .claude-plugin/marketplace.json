@@ -1,0 +1,14 @@
+{
+  "name": "cutajara-claude-marketplace",
+  "description": "Marketplace for shared Claude Code plugin",
+  "owner": {
+    "name": "Anthony Cutajar"
+  },
+  "plugins": [
+    {
+      "name": "cutajara-toolkit",
+      "source": ".",
+      "description": "Review/teaching/docs/test agents and a .env access guard hook"
+    }
+  ]
+}
