@@ -1,7 +1,8 @@
 # claudecode_setup
 
 Personal Claude Code setup, packaged as the `cutajara-toolkit` plugin: shared
-agents and a `.env` access guard hook, installable by anyone on the team.
+agents, a `.env` access guard hook, and a Python package documentation MCP tool,
+installable by anyone on the team.
 
 ## Install
 
@@ -10,7 +11,8 @@ agents and a `.env` access guard hook, installable by anyone on the team.
 /plugin install cutajara-toolkit@cutajara-claude-marketplace
 ```
 
-Then restart Claude Code (or run `/reload-plugins`) to pick up the agents and hook.
+Then restart Claude Code (or run `/reload-plugins`) to pick up the agents, hook,
+and MCP tool.
 
 To update later, after new changes are pushed:
 
@@ -29,6 +31,24 @@ To update later, after new changes are pushed:
 - `code-teacher` — mentoring-style feedback on a change.
 - `docstring-writer` — adds Google-style docstrings/type hints to Python files.
 - `pytest-writer` — writes and runs pytest tests for a Python file.
+
+### MCP tool
+
+The `cutajara-tools` MCP server exposes `query_package_documentation` for
+inspecting a module or object using the Python environment where it is installed.
+It accepts the Python executable path (`run_directory`), inspection operation
+(`inspect_function`: `getdoc`, `signature`, `getsource`, or `getfile`), module
+name (`module_input`), and optional object name (`function_input`). For example,
+to inspect the signature of `pandas.DataFrame`, use
+`query_package_documentation(".\\.venv\\Scripts\\python.exe", "signature", "pandas", "DataFrame")`.
+`signature` requires an object name.
+
+The server is configured in `.mcp.json` and runs with `python`, so install
+FastMCP into the Python environment that command uses:
+
+```
+python -m pip install fastmcp
+```
 
 ### Hooks
 
