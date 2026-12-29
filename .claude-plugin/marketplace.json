@@ -8,7 +8,7 @@
     {
       "name": "cutajara-toolkit",
       "source": ".",
-      "description": "Review/teaching/docs/test agents and a .env access guard hook"
+      "description": "Review, teaching, documentation, and test agents; a .env access guard; and a Python package documentation MCP tool"
     }
   ]
 }
