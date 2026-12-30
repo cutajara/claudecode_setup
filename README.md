@@ -50,6 +50,10 @@ FastMCP into the Python environment that command uses:
 python -m pip install fastmcp
 ```
 
+### Skills
+**readme-format** defines a standard structure for writing a README.md
+
+
 ### Hooks
 
 `hooks/hooks.json` registers a `PreToolUse` hook (`hooks/block-env.ps1`) that denies Claude

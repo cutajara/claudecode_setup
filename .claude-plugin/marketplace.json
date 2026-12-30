@@ -8,7 +8,7 @@
     {
       "name": "cutajara-toolkit",
       "source": ".",
-      "description": "Review, teaching, documentation, and test agents; a .env access guard; and a Python package documentation MCP tool"
+      "description": "Plugin to support a Data Scientist developing pipelines and applications"
     }
   ]
 }
