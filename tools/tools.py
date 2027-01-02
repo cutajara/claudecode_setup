@@ -1,5 +1,6 @@
 import subprocess
 from fastmcp import FastMCP
+import outlook_drafts
 
 mcp = FastMCP("cutajara tool kit")
 
@@ -57,5 +58,57 @@ print(inspect.{inspect_function}(obj) or "No docstring found.")"""
     except Exception as e:
         return f"Error processing query: {e}"
     
+    
+@mcp.tool()
+def list_drafts_in_outlook() -> dict:
+    """
+    Lists all the drafts in the mailbox
+    For each draft the recipients, CC, and subject are returned.
+    The key, is the number of the draft (messsage_number), that can be used with _____ to view and edit the draft
+    
+    For example:
+    
+    list_drafts_in_outlook() returns:
+    {0: {'To': 'Jane Doe',
+         'CC': 'John Dow',
+         'Subject': 'Foo Bar'
+         }
+    }
+    
+    get_draft(0) -> will return the text typed by the user
+    
+    update_draft(0, "Hello Jane, Foo Bar") -> will update the draft text
+    
+    Returns:
+        dict:
+    """
+    return outlook_drafts.list_drafts_in_outlook()
+
+@mcp.tool()
+def get_draft(message_number: int) -> str:
+    """
+    Gets the draft text for requests draft message number from list_drafts_in_outlook
+
+    Args:
+        message_number (int): draft message number from list_drafts_in_outlook
+
+    Returns:
+        str: the draft text
+    """
+    return outlook_drafts.get_draft(message_number)
+    
+@mcp.tool()
+def update_draft(message_number: int, new_text: str):
+    """
+    Replaces the draft text (from get_draft()) for the message_number from list_drafts_in_outlook()
+
+    Args:
+        message_number (int): the message_number from list_drafts_in_outlook()
+        new_text (str): new text to replace the draft text from get_draft()
+
+    """
+    outlook_drafts.update_draft(message_number, new_text)
+
+
 if __name__ == "__main__":
     mcp.run()
