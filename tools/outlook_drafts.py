@@ -1,4 +1,18 @@
+from contextlib import contextmanager
+
+import pythoncom
 import win32com.client
+
+
+@contextmanager
+def _outlook_namespace():
+    pythoncom.CoInitialize()
+    try:
+        yield win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
+    finally:
+        pythoncom.CoUninitialize()
+
+
 #from fastmcp import FastMCP
 #
 #mcp = FastMCP("Outlook Email Review")
@@ -28,21 +42,21 @@ def list_drafts_in_outlook() -> dict:
     """
     
     try:
-        outlook = win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
-        inbox = outlook.GetDefaultFolder(16) # 5 for sent
-        messages = inbox.Items
+        with _outlook_namespace() as outlook:
+            inbox = outlook.GetDefaultFolder(16) # 5 for sent
+            messages = inbox.Items
 
-        draft_summary = {}
-        for i, message in enumerate(messages):
-            draft_summary[i] = {
-                "To" : message.To,
-                "CC" : message.CC,
-                'Subject' : message.subject
-            }
+            draft_summary = {}
+            for i, message in enumerate(messages):
+                draft_summary[i] = {
+                    "To" : message.To,
+                    "CC" : message.CC,
+                    'Subject' : message.subject
+                }
 
         return draft_summary
     except Exception as e:
-        return {f"Failed to list draft mailbox: {e}"}
+        return {"error": f"Failed to list draft mailbox: {e}"}
     
 #@mcp.tool()
 def get_draft(message_number: int) -> str:
@@ -56,11 +70,11 @@ def get_draft(message_number: int) -> str:
         str: the draft text
     """
     try:
-        outlook = win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
-        inbox = outlook.GetDefaultFolder(16) # 5 for sent
-        messages = inbox.Items
-        message_body = messages[message_number].body
-        return message_body.split("\r\nThanks,\r\nAnthony Cutajar")[0] # Only return the users draft, not the entire chain
+        with _outlook_namespace() as outlook:
+            inbox = outlook.GetDefaultFolder(16) # 5 for sent
+            messages = inbox.Items
+            message_body = messages[message_number].body
+            return message_body.split("\r\nThanks,\r\nAnthony Cutajar")[0] # Only return the users draft, not the entire chain
     
     except Exception as e:
         return f"Failed to get draft: {e}"
@@ -78,34 +92,34 @@ def update_draft(message_number: int, new_text: str):
     """
     
     try:
-        outlook = win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
-        inbox = outlook.GetDefaultFolder(16) # 5 for sent
-        messages = inbox.Items
-        message = messages[message_number]
-        message.Display()  # Opens the Inspector, needed for WordEditor
-        editor = message.GetInspector.WordEditor
+        with _outlook_namespace() as outlook:
+            inbox = outlook.GetDefaultFolder(16) # 5 for sent
+            messages = inbox.Items
+            message = messages[message_number]
+            message.Display()  # Opens the Inspector, needed for WordEditor
+            editor = message.GetInspector.WordEditor
 
-        footer = editor.Content.Duplicate
-        find = footer.Find
-        find.ClearFormatting()
-        find.Text = "Thanks,"
-        find.Forward = True
-        find.Wrap = 0  # Stop at the end of the document
+            footer = editor.Content.Duplicate
+            find = footer.Find
+            find.ClearFormatting()
+            find.Text = "Thanks,"
+            find.Forward = True
+            find.Wrap = 0  # Stop at the end of the document
 
-        if not find.Execute():
-            raise ValueError("Could not find the signature; draft was not changed.")
+            if not find.Execute():
+                raise ValueError("Could not find the signature; draft was not changed.")
 
-        following_text = editor.Range(
-            footer.End, min(footer.End + 80, editor.Content.End)
-        ).Text
-        if "Anthony Cutajar" not in following_text:
-            raise ValueError("Found 'Thanks,' but not the expected signature; draft was not changed.")
+            following_text = editor.Range(
+                footer.End, min(footer.End + 80, editor.Content.End)
+            ).Text
+            if "Anthony Cutajar" not in following_text:
+                raise ValueError("Found 'Thanks,' but not the expected signature; draft was not changed.")
 
-        # Replace everything before the signature. Word uses \r for paragraph breaks.
-        replacement = new_text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r")
-        editor.Range(editor.Content.Start, footer.Start).Text = replacement + "\r\r"
+            # Replace everything before the signature. Word uses \r for paragraph breaks.
+            replacement = new_text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r")
+            editor.Range(editor.Content.Start, footer.Start).Text = replacement + "\r\r"
 
-        message.Save()
+            message.Save()
     except Exception as e:
         print(f"Failed to update draft: {e}")
     
