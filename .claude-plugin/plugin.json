@@ -1,7 +1,7 @@
 {
   "name": "cutajara-toolkit",
   "description": "Plugin to support a Data Scientist developing pipelines and applications",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": {
     "name": "Anthony Cutajar"
   }
